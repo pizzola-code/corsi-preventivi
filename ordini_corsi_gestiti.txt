@@ -1269,3 +1269,4 @@ RECP|454056832244|dsga@iisciprianicolombo.edu.it
 2026EN18439|WBRELEPERB-1|allarme_reg
 2026EN18439|WBRELEPERB-1|sollecito_reg
 RECP|454033815749|tiziana.carraro@istitutomartini.tv.it
+RECP|454067043527|pierluigi.rocca@istruzione.it
