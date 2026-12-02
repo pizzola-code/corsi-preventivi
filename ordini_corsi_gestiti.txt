@@ -1286,3 +1286,6 @@ chiusura|550566502622
 2026EN20890|WBRELEBILC-1|inviato
 2026EN20890|WBRELBILF-1|inviato
 chiusura|550644119745
+RECP|454033885379|samantha.achilli@bonifazicorridoni.edu.it
+RECP|454056832244|antonella.lauria@bonifazicorridoni.edu.it
+RECP|454495036645|samantha.achilli@bonifazicorridoni.edu.it
