@@ -476,5 +476,18 @@
 "ordine_senza_nominati",
 "workflow_fallito"
 ]
+},
+{
+"data": "2026-12-03",
+"ok": 15,
+"fix": [],
+"ko": [
+"altro",
+"indirizzo_errato",
+"iscritti_oltre_posti",
+"iscrizioni_doppie",
+"ordine_erp_sbagliato",
+"ordine_senza_nominati"
+]
 }
 ]
