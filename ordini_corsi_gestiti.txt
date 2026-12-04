@@ -1345,3 +1345,5 @@ RECP|454073541866|angela.cesto@icsgbosco.istruzioneer.it
 2026EN19410|WBRELESOS-1|nomina-reg-ok
 2026EN19615|WBRELESOS-1|nomina-reg-ok
 2026EN20479|WBRELESOS-1|nomina-reg-ok
+2026EN19075|WBRELESDP-1|allarme_reg
+2026EN19075|WBRELESDP-1|sollecito_reg
