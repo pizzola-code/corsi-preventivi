@@ -1329,3 +1329,6 @@ chiusura|551150538973
 2026EN21025|WBRELESOS-I|allarme6
 RECP|454033815749|cristina.bergamasco@messedaglia.edu.it
 RECP|454033885379|sabrina.adami@messedaglia.edu.it
+RECP|454073541866|dirigente@icsgbosco.istruzioneer.it
+RECP|454073541866|dsga@icsgbosco.istruzioneer.it
+RECP|454073541866|angela.cesto@icsgbosco.istruzioneer.it
