@@ -1332,3 +1332,5 @@ RECP|454033885379|sabrina.adami@messedaglia.edu.it
 RECP|454073541866|dirigente@icsgbosco.istruzioneer.it
 RECP|454073541866|dsga@icsgbosco.istruzioneer.it
 RECP|454073541866|angela.cesto@icsgbosco.istruzioneer.it
+2026EN19017|WBRELESFT-1|allarme_reg
+2026EN19017|WBRELESFT-1|sollecito_reg
