@@ -1334,3 +1334,14 @@ RECP|454073541866|dsga@icsgbosco.istruzioneer.it
 RECP|454073541866|angela.cesto@icsgbosco.istruzioneer.it
 2026EN19017|WBRELESFT-1|allarme_reg
 2026EN19017|WBRELESFT-1|sollecito_reg
+2026EN19757|WBRELESOS-3|nomina-reg-ok
+2026EN19917|WBRELESOS-1|inviato
+2026EN19917|WBRELESOS-1|nomina-reg-tardiva
+2026EN16957|WBRELESOS-1|nomina-reg-ok
+2026EN17002|WBRELESOS-1|nomina-reg-ok
+2026EN17280|WBRELESOS-1|nomina-reg-ok
+2026EN17386|WBRELESOS-1|nomina-reg-ok
+2026EN19027|WBRELESOS-1|nomina-reg-ok
+2026EN19410|WBRELESOS-1|nomina-reg-ok
+2026EN19615|WBRELESOS-1|nomina-reg-ok
+2026EN20479|WBRELESOS-1|nomina-reg-ok
