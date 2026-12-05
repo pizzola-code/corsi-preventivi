@@ -1347,3 +1347,14 @@ RECP|454073541866|angela.cesto@icsgbosco.istruzioneer.it
 2026EN20479|WBRELESOS-1|nomina-reg-ok
 2026EN19075|WBRELESDP-1|allarme_reg
 2026EN19075|WBRELESDP-1|sollecito_reg
+RECP|455325514951|angelo.nunziata@isarteventuri.it
+RECP|455325514951|francesco.dimassa@salvemini.bo.it
+RECP|455325514951|stefania.terruso@galileiostiglia.edu.it
+RECP|455325514951|carlamaria.zero@torricellimaniago.edu.it
+RECP|455325514951|stefano.alborghetti@startingwork.it
+RECP|455325514951|giulia.bosisio@startingwork.it
+RECP|455325514951|silvia.milani@startingwork.it
+RECP|455325514951|mariaassunta.uccello@istitutomartini.tv.it
+RECP|455325514951|pigolalaura@pellatinizza.edu.it
+RECP|455325514951|angela.costantino@meuccifanoli.edu.it
+RECP|455325514951|stefania.guazzoni@mapelli-monza.edu.it
