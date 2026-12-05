@@ -502,5 +502,18 @@
 "ordine_erp_sbagliato",
 "ordine_senza_nominati"
 ]
+},
+{
+"data": "2026-12-05",
+"ok": 18,
+"fix": [],
+"ko": [
+"altro",
+"indirizzo_errato",
+"iscritti_oltre_posti",
+"iscrizioni_doppie",
+"ordine_erp_sbagliato",
+"ordine_senza_nominati"
+]
 }
 ]
