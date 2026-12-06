@@ -1368,3 +1368,5 @@ RECP|455325514951|stefania.guazzoni@mapelli-monza.edu.it
 2026EN19797|WBRELESDP-1|allarme_reg
 2026EN20989|sollecito_ordine
 2026EN20989|allerta_agente
+2026EN20564|WBRELESFT-3|allarme_reg
+2026EN20564|WBRELESFT-3|sollecito_reg
