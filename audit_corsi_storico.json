@@ -540,5 +540,18 @@
 "iscrizioni_doppie",
 "ordine_erp_sbagliato"
 ]
+},
+{
+"data": "2026-12-08",
+"ok": 16,
+"fix": [],
+"ko": [
+"altro",
+"indirizzo_errato",
+"iscritti_oltre_posti",
+"iscrizioni_doppie",
+"ordine_erp_sbagliato",
+"ordine_senza_nominati"
+]
 }
 ]
