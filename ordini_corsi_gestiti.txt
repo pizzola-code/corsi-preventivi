@@ -1375,3 +1375,6 @@ RECP|455325514951|stefania.guazzoni@mapelli-monza.edu.it
 2026EN20928|WBRELESLSEG-3|sollecito3
 2026EN21129|WBRELBILF-1|inviato
 RECP|455325514951|cristina.bergamasco@messedaglia.edu.it
+2026EN20890|WBRELBILF-1|sollecito3
+537605303485|WBRELESLSEG|avviso_preventivo
+550634945749|WBRELESLSEG|avviso_preventivo
