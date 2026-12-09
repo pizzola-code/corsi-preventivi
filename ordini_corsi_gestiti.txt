@@ -1379,3 +1379,5 @@ RECP|455325514951|cristina.bergamasco@messedaglia.edu.it
 537605303485|WBRELESLSEG|avviso_preventivo
 550634945749|WBRELESLSEG|avviso_preventivo
 2026EN21129|WBRELBILF-1|sollecito3
+2026EN19180|WBRELBILPA-1|allarme_reg
+2026EN19180|WBRELBILPA-1|sollecito_reg
