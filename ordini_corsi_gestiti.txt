@@ -1427,3 +1427,4 @@ RECP|455059729615|francesca.cino@icsbattistella.it
 2026EN20266|WBRELESLSEG-1|nomina-reg-ok
 2026EN20653|WBRELESLSEG-1|nomina-reg-ok
 2026EN20660|WBRELESLSEG-3|nomina-reg-ok
+RECP|454495036645|gianni.belcuore@vergaferraris.net
