@@ -1467,3 +1467,16 @@ RECP|455059729615|ssee027003@istruzione.it
 RECP|455059729615|marialuisa.fiumano@icbonfigli.it
 RECP|455059729615|michela.mala@icbonfigli.it
 RECP|455059729615|assunta.dalbergo@icbonfigli.it
+2026EN19965|WBRELBILF-1|nomina-reg-ok
+2026EN16775|WBRELBILF-1|nomina-reg-ok
+2026EN16823|WBRELBILF-1|nomina-reg-ok
+2026EN18481|WBRELBILF-3|nomina-reg-ok
+2026EN18642|WBRELBILF-1|nomina-reg-ok
+2026EN18647|WBRELBILF-1|nomina-reg-ok
+2026EN18971|WBRELBILF-1|nomina-reg-ok
+2026EN19009|WBRELBILF-1|nomina-reg-ok
+2026EN19028|WBRELBILF-1|nomina-reg-ok
+2026EN19159|WBRELBILF-1|nomina-reg-ok
+2026EN19180|WBRELBILF-1|nomina-reg-ok
+2026EN19410|WBRELBILF-1|nomina-reg-ok
+2026EN20448|WBRELBILF-1|nomina-reg-ok
