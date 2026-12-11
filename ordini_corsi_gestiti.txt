@@ -1480,3 +1480,6 @@ RECP|455059729615|assunta.dalbergo@icbonfigli.it
 2026EN19180|WBRELBILF-1|nomina-reg-ok
 2026EN19410|WBRELBILF-1|nomina-reg-ok
 2026EN20448|WBRELBILF-1|nomina-reg-ok
+RECP|455325514951|dsga@liceogiuliettamasina.edu.it
+RECP|455325514951|deluca.gabriele@liceogiuliettamasina.edu.it
+RECP|455325514951|critti.marika@liceogiuliettamasina.edu.it
