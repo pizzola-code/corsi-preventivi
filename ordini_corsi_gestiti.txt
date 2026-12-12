@@ -1513,3 +1513,5 @@ RECP|455325514951|alessandra.vitanza@meuccifanoli.edu.it
 2026EN21206|WBRELBILPA-1|sollecito_reg
 2026EN21206|WBRELEVEGA-1|sollecito_reg
 2026EN21206|WBRELECOMP-1|sollecito_reg
+2026EN18943|WBRELEPERR-3|allarme_reg
+2026EN18943|WBRELEPERR-3|sollecito_reg
