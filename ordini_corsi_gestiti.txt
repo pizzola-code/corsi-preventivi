@@ -1504,3 +1504,5 @@ RECP|454503643369|gianni.belcuore@vergaferraris.net
 RECP|454503643369|giuseppe.sciarrone5@istruzione.it
 RECP|454503643369|valentina.manis@ciampiniboccardo.edu.it
 RECP|455325514951|alessandra.vitanza@meuccifanoli.edu.it
+2026EN19497|WBRELEPLSD-1|allarme_reg
+2026EN19497|WBRELEPLSD-1|sollecito_reg
