@@ -1546,3 +1546,5 @@ RECP|454068554938|mariagrazia.carbonari@scientificomc.edu.it
 538272359610|WBRELEPVW|avviso_preventivo
 547755800787|WBRELEPVW|avviso_preventivo
 554221002969|WBRELEPVW|avviso_preventivo
+RECP|454033815749|rita.vissani@scientificomc.edu.it
+RECP|455325514951|laura.michetti@scientificomc.edu.it
