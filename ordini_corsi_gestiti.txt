@@ -1541,3 +1541,8 @@ RECP|454073541866|martano@boscardin.edu.it
 RECP|454067043527|zordan@boscardin.edu.it
 RECP|455349388486|risi@boscardin.edu.it
 RECP|454068554938|dalmartello@boscardin.edu.it
+RECP|454068554938|mariagrazia.carbonari@scientificomc.edu.it
+535433198800|WBRELEPVW|avviso_preventivo
+538272359610|WBRELEPVW|avviso_preventivo
+547755800787|WBRELEPVW|avviso_preventivo
+554221002969|WBRELEPVW|avviso_preventivo
