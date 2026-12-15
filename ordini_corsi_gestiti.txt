@@ -1561,3 +1561,5 @@ RECP|455325514951|laura.michetti@scientificomc.edu.it
 sollecito_prev|3980c20c0e2d2d99
 RECP|454033815749|arianna.cortolezzis@gceconi.eu
 555775124710|WBRELESLDOC|avviso_preventivo
+555775124710|sollecito_prev_B
+sollecito_prev|9c396657e9f4b5c4
