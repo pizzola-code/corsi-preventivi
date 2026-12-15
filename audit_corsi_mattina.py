@@ -398,14 +398,14 @@ def nominati_registrazione():
     la registrazione e' su Vimeo (chiave RECP nel registro). Segnala anche le nomine fuori posto (collegate a un evento)."""
     gia = O.registro()
     reg = cerca(REG, [{"propertyName": "solo_registrazione", "operator": "EQ", "value": "si"}, {"propertyName": "status", "operator": "NEQ", "value": "Canceled"}],
-                ["email", "event_id", "ordine_corso", "hs_createdate"])
+                ["email", "event_id", "ordine_corso", "hs_createdate", "registrazione_link_inviato_il"])
     reg = [x for x in reg if not (x["properties"].get("ordine_corso") or "").startswith("PROVA")]
     senza, n_ok = [], 0
     for x in reg:
         p = x["properties"]; em = (p.get("email") or "").strip().lower()
         if not em or NOSTRI.search(em):
             continue
-        if "RECP|%s|%s" % (p.get("event_id"), em) in gia:
+        if "RECP|%s|%s" % (p.get("event_id"), em) in gia and p.get("registrazione_link_inviato_il"):   # 15/12/2026: vale per questa iscrizione, non per l'indirizzo
             n_ok += 1
             continue
         ev = hs("/crm/v3/objects/%s/%s?properties=external_id,recording_link" % (EV, p.get("event_id"))).get("properties", {})

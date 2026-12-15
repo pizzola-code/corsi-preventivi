@@ -160,7 +160,10 @@ def giro(os_, auto, prova=False):
                 continue
             visti.add(mail)
             chiave = "RECP|%s|%s" % (e["id"], mail)          # link PERSONALE (pagina guarda-registrazione), dal 16/10
-            if chiave in gia:
+            # 15/12/2026 (ordine 2026EN19017, IPSIA Ceconi): la chiave e' per evento e indirizzo, ma se la persona viene indicata di nuovo
+            # dopo l'annullamento della prima iscrizione la nuova iscrizione non ha il link (il vecchio puntava all'iscrizione annullata ed era
+            # scaduto). Si salta solo se QUESTA iscrizione ha gia' ricevuto il link (campo registrazione_link_inviato_il).
+            if chiave in gia and i["properties"].get("registrazione_link_inviato_il"):
                 continue
             rinnovo = ("RECI|%s|%s" % (e["id"], mail)) in gia   # aveva gia' ricevuto il link diretto: gli arriva quello personale
             tot += 1
