@@ -49,6 +49,7 @@ PIPELINE = "4488877250"                  # Avviso autonomia studente
 STADIO_RICHIESTA = "6667739354"          # Richiesta ricevuta
 STADIO_EMESSO = "6667739355"             # Preventivo emesso
 UFFICIO = "preventivi@spaggiari.eu"
+DISTRIBUZIONE = "distribuzione@spaggiari.eu"   # 16/12: le richieste arrivano qui, Distribuzione le gira agli agenti (Simona Virgenti)
 RIPIEGO = [("78283682", "Alessandro Tonelli"), ("35980393", "Emma Zecca")]
 CONTROLLO_ID = ["1713490776", "37524294"]   # Andrea Pizzola, Laura Primiceri: indirizzi dal CRM, non nel codice
 PROVA_PROPRIETARIO = "1713490776"        # Andrea Pizzola, per le prove
@@ -165,9 +166,11 @@ def corpo_agente(d):
         '<td style="padding:9px 12px;border-bottom:1px solid #e3e9e8;text-align:right;white-space:nowrap"><b>%d pz</b></td></tr>'
         % (r["nome"], r["codice"], r["qta"]) for r in d["righe"])
     if d.get("senza_prezzi"):
-        chiusura = ('<p>Il preventivo <b>non &egrave; stato emesso in automatico</b>: prezzi e disponibilit&agrave; li indica l&rsquo;agente. '
-                    '<b>La scuola non ha ricevuto nulla</b>: la contatta l&rsquo;agente per preparare l&rsquo;offerta e concordare consegna e pagamento '
-                    '(l&rsquo;avviso del Ministero chiude il 22 dicembre alle 15:00).</p>')
+        chiusura = ('<p>Il preventivo <b>non &egrave; stato emesso in automatico</b>: prezzi e disponibilit&agrave; vanno indicati nell&rsquo;offerta. '
+                    '<b>La scuola non ha ricevuto nulla</b>: Distribuzione gira la richiesta all&rsquo;agente di zona (indicato qui sotto), che prepara l&rsquo;offerta e concorda consegna e pagamento '
+                    '(l&rsquo;avviso del Ministero chiude il 22 dicembre alle 15:00).</p>'
+                    '<p style="background:#fff4e0;border-left:3px solid #e8b547;padding:10px 14px"><b>Attenzione: su tutti gli arredi vanno applicate le spese di trasporto, da indicare a parte nel preventivo.</b> '
+                    'Senza, la vendita &egrave; in perdita.</p>')
         totale_riga = ""
     else:
         chiusura = ('<p>In allegato il <b>preventivo n. %s</b>, intestato alla scuola. <b>La scuola non ha ricevuto nulla</b>: '
@@ -276,8 +279,8 @@ def lavora(inv, prova):
         if di_prova:
             a, cc = proprietario(PROVA_PROPRIETARIO)[1], None
         else:
-            a = email_ag or UFFICIO
-            cc = UFFICIO if email_ag and email_ag.lower() != UFFICIO else None
+            a = DISTRIBUZIONE
+            cc = UFFICIO
         try:
             manda(a, cc, "%sAvviso autonomia studente \u00b7 %s \u00b7 richiesta di preventivo" % ("[PROVA] " if di_prova else "", scuola), testo)
         except Exception as e:
