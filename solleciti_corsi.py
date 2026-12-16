@@ -11,6 +11,7 @@ Ogni passo parte una volta sola (registro `ordini_corsi_gestiti.txt`, chiavi `or
 `|allarme1`, `|allarme6`). Con CORSI_INVIO_AUTOMATICO diverso da 1 non parte nessuna e-mail alla scuola: solo l'avviso interno.
 """
 import datetime
+import io
 import os
 import sys
 
@@ -223,8 +224,104 @@ def sollecito_registrazioni(ordini, gia, auto, prova):
             O.segna(k1)
 
 
+MANUALI = os.path.join(O.QUI, "solleciti_manuali.txt")
+
+
+def solleciti_manuali(ordini, gia, auto, prova):
+    """Sollecito a richiesta di Andrea (16/12/2026, ordine 2026EN21206 di IC Verona: 8 registrazioni, solleciti automatici
+    gia' tutti partiti, nessuno nominato). Un numero d'ordine per riga in `solleciti_manuali.txt`: parte UNA e-mail sola per
+    ordine, con tutti i corsi ancora senza nominati e un link nuovo per ciascuno (30 giorni da oggi per le registrazioni).
+    Mittente no_reply@ dal relay HubSpot, risposte a info@, agente in copia. Una volta per riga (registro `ordine|sollecito_manuale`)."""
+    try:
+        voluti = [r.split("#")[0].strip() for r in io.open(MANUALI, encoding="utf-8")]
+    except FileNotFoundError:
+        return
+    for num in [v for v in voluti if v]:
+        if "%s|sollecito_manuale" % num in gia:
+            continue
+        righe = [o for o in ordini if o["num"] == num]
+        if not righe:
+            print("  [solleciti] manuale %s: ordine non trovato fra quelli degli ultimi 30 giorni" % num)
+            continue
+        voci = []
+        for o in righe[:8]:
+            v, perche = O.prepara(o, True)
+            if not v or v.get("mancante"):
+                continue
+            if nominati(v["ev_id"], num) > 0:
+                continue
+            voci.append(v)
+        if not voci:
+            print("  [solleciti] manuale %s: tutti i corsi hanno gia' qualcuno nominato" % num)
+            continue
+        dest, motivo = O.destinatari(voci[0]["azienda_id"])
+        if not dest:
+            print("  [solleciti] manuale %s: destinatari da decidere (%s)" % (num, motivo))
+            continue
+        agente = O.email_agente(righe[0]["deal"])
+        scuola = O.pulito(voci[0]["azienda"].get("name"))
+        reg = all(v["finito"] for v in voci)
+        oggetto = ("Promemoria: indicate chi guarda le registrazioni dei vostri corsi" if reg
+                   else "Promemoria: indicate chi partecipa ai vostri corsi")
+        print("  [solleciti] manuale %s: %d corsi senza nominati -> %s%s" % (num, len(voci), ", ".join(e for e, _ in dest),
+              " [prova]" if prova or not auto else ""))
+        if prova or not auto:
+            continue
+        _manda_sollecito([e for e, _ in dest], [agente] if agente else [], oggetto, scuola, voci, reg)
+        O.segna("%s|sollecito_manuale" % num)
+
+
+def _manda_sollecito(a, cc, oggetto, scuola, voci, reg):
+    import smtplib
+    import ssl
+    from email.message import EmailMessage
+    from html import escape
+    utente, pw = os.environ.get("SMTP_CORSI_USER"), os.environ.get("SMTP_CORSI_PASS")
+    if not (utente and pw):
+        raise RuntimeError("credenziali SMTP assenti")
+    blu, verde = "#0E2A4D", "#06484b"
+    corsi = "".join(
+        "<tr><td style='padding:10px 0;border-bottom:1px solid #e3e8ef'><b>%s</b><br><span style='color:#5b6b7f;font-size:13px'>%s%s</span></td>"
+        "<td style='padding:10px 0 10px 12px;border-bottom:1px solid #e3e8ef;text-align:right;white-space:nowrap'>"
+        "<a href='%s' style='background:%s;color:#fff;text-decoration:none;padding:8px 14px;border-radius:6px;font-size:13px'>Indica chi</a></td></tr>"
+        % (escape(v["corso"]), "diretta di " if v["finito"] else "", escape(v["quando"]), escape(v["link"], quote=True), verde) for v in voci)
+    if reg:
+        apertura = ("avete acquistato per la vostra scuola le registrazioni di %d corsi di formazione, ma finora non ci è arrivato "
+                    "nessun nominativo: per questo nessun collega ha ancora ricevuto l'accesso." % len(voci))
+        regole = ("Per ogni corso bastano nome, cognome ed e-mail di chi lo guarderà, anche in più riprese. Ogni persona indicata riceve "
+                  "subito il proprio link personale alla registrazione, valido 30 giorni. I link qui sotto restano aperti per 30 giorni da oggi.")
+    else:
+        apertura = ("avete acquistato per la vostra scuola %d corsi di formazione, ma finora non ci è arrivato nessun nominativo." % len(voci))
+        regole = "Per ogni corso bastano nome, cognome ed e-mail di chi partecipa: ognuno riceve subito il proprio link personale."
+    html = ("<div style='font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:%s;max-width:620px'>"
+            "<p>Buongiorno,</p><p>%s</p><p>%s</p>"
+            "<table style='width:100%%;border-collapse:collapse;font-size:14px;margin:8px 0 16px 0'>%s</table>"
+            "<p>Se chi segue i corsi usa un altro indirizzo e-mail, o se ci sono domande, basta rispondere a questa e-mail.</p>"
+            "<p>A presto,<br>Spaggiari</p></div>") % (blu, apertura, regole, corsi)
+    testo = "Buongiorno,\n\n%s\n\n%s\n\n%s\n\nA presto,\nSpaggiari" % (
+        apertura.replace("<b>", "").replace("</b>", ""), regole, "\n".join("- %s: %s" % (v["corso"], v["link"]) for v in voci))
+    m = EmailMessage()
+    m["From"] = "Spaggiari <%s>" % C.MITTENTE
+    m["To"] = ", ".join(a)
+    if cc:
+        m["Cc"] = ", ".join(cc)
+    m["Reply-To"] = "info@spaggiari.eu"
+    m["Subject"] = oggetto
+    m.set_content(testo)
+    m.add_alternative(html, subtype="html")
+    s = smtplib.SMTP(C.SMTP_HOST, C.SMTP_PORTA, timeout=60)
+    s.starttls(context=ssl.create_default_context())
+    s.login(utente, pw)
+    s.send_message(m, to_addrs=a + cc + list(O.BCC))
+    s.quit()
+
+
 def solleciti(ordini, auto, prova):
     sollecito_anticipato(ordini, O.registro(), auto, prova)
+    try:
+        solleciti_manuali(ordini, O.registro(), auto, prova)
+    except Exception as e:
+        print("  ERRORE nei solleciti manuali: %s %s" % (type(e).__name__, str(e)[:160]))
     try:
         sollecito_registrazioni(ordini, O.registro(), auto, prova)
     except Exception as e:
