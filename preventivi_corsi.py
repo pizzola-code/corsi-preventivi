@@ -95,6 +95,28 @@ NOTA_CONTATTO = (" Per qualsiasi domanda può scrivere al nostro ufficio MePA: "
 # palinsesto diverso (Emanuela Dalla Rizza, 22/09/2026). Resta per compatibilita'
 # con gli script che la importano.
 PARITARIE = ""
+# Andrea 16/12/2026 (caso Fondazione Santa Capitanio): le paritarie non usano MePA.
+# Ordinano sul preventivo e pagano con bonifico su fattura. Si riconoscono dalla
+# scheda della scuola (tipologia di anagrafica «Scuola privata») o dal codice
+# meccanografico, che nelle paritarie ha un «1» al terzo carattere (PD1E020007).
+MECC_PARITARIA = re.compile(r"^\s*[A-Z]{2}1[A-Z0-9]{7}\b", re.I)
+NOTE_PARITARIA = ("La Scuola invia un ordine su questo preventivo, indicando il codice del corso "
+                  "e il nome e l'indirizzo e-mail di chi lo segue, rispondendo all'e-mail del "
+                  "preventivo o scrivendo a " + MEPA + ". Dopo l'ordine emettiamo la fattura, da "
+                  "pagare con bonifico.")
+
+
+def e_paritaria(azienda=None, *codici):
+    """True se la scuola e' paritaria/privata: scheda HubSpot o codice meccanografico."""
+    nome = ""
+    if azienda:
+        a = (hs("/crm/v3/objects/companies/%s?properties=tipologia_di_anagrafica,name,"
+                "codice_meccanografico_cliente" % azienda).get("properties") or {})
+        if (a.get("tipologia_di_anagrafica") or "").strip().lower() == "scuola privata":
+            return True
+        nome = a.get("name") or ""
+        codici = codici + (a.get("codice_meccanografico_cliente"),)
+    return any(c and MECC_PARITARIA.match(str(c)) for c in codici + (nome,))
 CONDIZIONI = ("Offerta valida 30 giorni. I corsi si svolgono online nelle date indicate. "
               "Importi in euro, esenti da IVA: Gruppo Spaggiari Parma S.p.A. è Ente Certificato "
               "per erogare la Formazione del Personale della Scuola.")
@@ -756,7 +778,16 @@ def corpo_email(d):
                   '<td style="padding:4px 12px;text-align:right;color:#6d817f">&minus;%s</td></tr>'
                   % (d["sconto"], euro(d["lordo"] - d["netto"])))
     mepa = '<a href="mailto:%s" style="color:%s">%s</a>' % (MEPA, PETROLIO, MEPA)
-    if len(d["righe"]) == 1:
+    cpv = ("<p style=\"margin:8px 0 0\">Nell&rsquo;ordine su MePA indichi il <b>CPV 80500000-9</b> "
+           "(servizi di\nformazione).</p>")
+    if d.get("paritaria"):
+        # Andrea 16/12/2026: niente MePA per le paritarie, ordine sul preventivo e bonifico su fattura
+        come = ("<p style=\"margin:4px 0 0\">La Scuola invia un <b>ordine su questo preventivo</b>, "
+                "indicando il codice del corso e il nome e l&rsquo;indirizzo e-mail di chi lo segue: "
+                "basta rispondere a questa e-mail. Dopo l&rsquo;ordine emettiamo la fattura, da pagare "
+                "con <b>bonifico</b>.</p>")
+        cpv = ""
+    elif len(d["righe"]) == 1:
         come = ("<p style=\"margin:4px 0 0\">Con un solo corso, la Scuola procede <b>in "
                 "autonomia</b> con un <b>ordine diretto (ODA)</b> su MePA, usando il codice "
                 "indicato nel preventivo.</p>")
@@ -780,13 +811,11 @@ def corpo_email(d):
 <td style="padding:12px;text-align:right;font-weight:700;font-size:17px;color:%(p)s">%(tot)s</td></tr>
 </table>
 <div style="background:#f2f7f6;border-left:3px solid %(p)s;padding:12px 14px">
-<b>Come si acquista</b>%(come)s
-<p style="margin:8px 0 0">Nell&rsquo;ordine su MePA indichi il <b>CPV 80500000-9</b> (servizi di
-formazione).</p>
+<b>Come si acquista</b>%(come)s%(cpv)s
 <p style="margin:8px 0 0">Gli importi sono <b>esenti da IVA</b>: Gruppo Spaggiari Parma S.p.A. &egrave;
 Ente Certificato per erogare la Formazione del Personale della Scuola.</p></div>
-<p>Per qualsiasi domanda pu&ograve; rispondere a questa e-mail o scrivere al nostro ufficio
-MePA: %(mepa)s. Se la persona che segue i corsi usa un altro indirizzo e-mail, ce lo indichi
+<p>Per qualsiasi domanda pu&ograve; rispondere a questa e-mail o scrivere a
+%(mepa)s. Se la persona che segue i corsi usa un altro indirizzo e-mail, ce lo indichi
 rispondendo a questo messaggio: lo aggiungiamo ai prossimi invii.</p>
 <p>Cordiali saluti</p>
 <p style="margin:26px 0"><a href="%(link)s" style="background:%(o)s;color:%(p)s;
@@ -797,7 +826,7 @@ Via Bernini 22/A, 43126 Parma &middot; P.IVA 00150470342<br>
 Nicola de Cesare, Amministratore Delegato</p></div>""" % {
         "nome": d["nome"], "numero": d["numero"], "scuola": d["scuola"], "righe": righe,
         "sconto": sconto, "tot": euro(d["netto"]), "come": come, "link": d["link"],
-        "mepa": mepa,
+        "mepa": mepa, "cpv": cpv,
         "p": PETROLIO, "o": ORO}
 
 
@@ -927,7 +956,16 @@ def lavora(inv, prova):
 
 
     prev_esistente = (figli(trattativa, "quotes") or [None])[0] if ripresa else None
-    note = (NOTE_UNO if len(righe) == 1 else
+    try:
+        paritaria = e_paritaria(azienda or scuola_id, destinatario.get("meccanografico"),
+                                v.get("codice_meccanografico"), v.get("scuola"))
+    except Exception as e:           # nel dubbio resta il testo MePA, come prima
+        print("  tipo di scuola non letto (%s): testo MePA" % type(e).__name__)
+        paritaria = False
+    if paritaria:
+        print("  scuola paritaria: ordine sul preventivo e bonifico su fattura, niente MePA")
+    note = (NOTE_PARITARIA if paritaria else
+            NOTE_UNO if len(righe) == 1 else
             NOTE_PIU + (NOTA_SCONTO if sconto else "") + NOTA_CONTATTO) + PARITARIE
     scadenza = int((datetime.datetime.now(datetime.timezone.utc)
                     + datetime.timedelta(days=30)).timestamp() * 1000)
@@ -1004,7 +1042,8 @@ def lavora(inv, prova):
     testo = corpo_email({"nome": " ".join(x for x in (v.get("firstname"), v.get("lastname"))
                                           if x).strip() or "Dirigente", "scuola": scuola,
                          "numero": dati["hs_quote_number"], "link": dati["hs_quote_link"],
-                         "righe": righe, "lordo": lordo, "netto": netto, "sconto": sconto})
+                         "righe": righe, "lordo": lordo, "netto": netto, "sconto": sconto,
+                         "paritaria": paritaria})
     try:
         da = invia(v["email"], None,
                    "Preventivo n. %s · Corsi di formazione Spaggiari" % dati["hs_quote_number"],

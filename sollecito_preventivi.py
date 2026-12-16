@@ -33,6 +33,8 @@ STADI_APERTI = PS.STADI_APERTI
 GIORNI, MESI = O.GIORNI, O.MESI
 INTERNI = re.compile(r"spaggiari|deledda|spaggiarinet|gruppospaggiari", re.I)
 ORE_B = 48
+ORDINE_PARITARIA = ("Per procedere basta un ordine sul preventivo, rispondendo a questa e-mail, con il codice del corso e il nome "
+                    "e l'indirizzo e-mail di chi lo segue. Dopo l'ordine emettiamo la fattura, da pagare con bonifico.")
 DAL_REGISTRAZIONI = datetime.datetime(2026, 10, 16, 0, 0, tzinfo=datetime.timezone.utc)
 
 
@@ -132,7 +134,11 @@ def costruisci():
         if not az or not righe:
             continue
         cid = str(az[0]["toObjectId"])
-        nome_sc = O.pulito(C.hs("/crm/v3/objects/companies/%s?properties=name" % cid)["properties"].get("name") or "")
+        scheda = C.hs("/crm/v3/objects/companies/%s?properties=name,tipologia_di_anagrafica,codice_meccanografico_cliente" % cid)["properties"]
+        nome_sc = O.pulito(scheda.get("name") or "")
+        # Andrea 16/12/2026: alle paritarie niente MePA (ordine sul preventivo, bonifico su fattura)
+        paritaria = ((scheda.get("tipologia_di_anagrafica") or "").strip().lower() == "scuola privata" or
+                     any(x and P.MECC_PARITARIA.match(x) for x in (scheda.get("name"), scheda.get("codice_meccanografico_cliente"))))
         if INTERNI.search(nome_sc or "") or cid in gia_reg:
             continue
         svolti, futuri = [], []
@@ -152,7 +158,7 @@ def costruisci():
         email, nome = destinatario(d["id"])
         if not email:
             continue
-        base_info = {"deal": d["id"], "scuola": nome_sc, "email": email, "nome": nome, "agente": agente(p.get("hubspot_owner_id"))}
+        base_info = {"deal": d["id"], "scuola": nome_sc, "email": email, "nome": nome, "agente": agente(p.get("hubspot_owner_id")), "paritaria": paritaria}
         if svolti:
             out.append(dict(base_info, gruppo="A", righe=svolti, futuri=sorted(futuri, key=lambda x: x["ini"])))
         elif futuri:
@@ -183,6 +189,7 @@ def testo(s):
             righe = elenco(r)
         corpo = ([[apertura] + righe] if righe else [apertura]) + [
             "Ogni partecipante riceve il proprio link personale, valido 30 giorni, da guardare quando preferite.",
+            ORDINE_PARITARIA if s.get("paritaria") else
             "Per procedere basta l'ordine su MePA con il codice indicato. Appena arriva, vi scriviamo per indicare chi guarderà la registrazione."]
         if s.get("futuri"):
             corpo.append(["Gli altri corsi del preventivo restano in programma nelle date indicate:"] + elenco(s["futuri"]))
@@ -192,6 +199,7 @@ def testo(s):
         apertura = "«%s» del preventivo della vostra scuola si svolge %s." % (r["titolo"], r["quando"])
         corpo = [apertura,
                  "Chi non riesce a collegarsi in diretta può guardarlo dopo: la registrazione resta disponibile allo stesso prezzo (%s €), con un link personale valido 30 giorni." % _euro(r["prezzo"]),
+                 ORDINE_PARITARIA if s.get("paritaria") else
                  "Per procedere basta l'ordine su MePA con il codice %s." % r["codice"]]
         if len(s["righe"]) > 1:
             corpo.append(["Gli altri corsi del preventivo:"] + elenco(s["righe"][1:]))
