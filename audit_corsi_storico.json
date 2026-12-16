@@ -636,5 +636,17 @@
 "iscritti_oltre_posti",
 "iscrizioni_doppie"
 ]
+},
+{
+"data": "2026-12-16",
+"ok": 15,
+"fix": [],
+"ko": [
+"altro",
+"indirizzo_errato",
+"iscritti_oltre_posti",
+"iscrizioni_doppie",
+"workflow_fallito"
+]
 }
 ]
