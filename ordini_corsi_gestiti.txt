@@ -1577,3 +1577,11 @@ RINNOVO|467309695173|7
 2026EN21206|WBRELECOMP-1|allarme_reg
 2026EN19534|WBRELEPVW-3|nomina-reg-ok
 2026EN20565|WBRELEPVW-1|nomina-reg-ok
+RECP|481434261704|giusi.fabb@gmail.com
+RECP|481434261704|giulia.andrian@icsbattistella.it
+RECP|481434261704|francesca.pento@icsbattistella.it
+RECP|481434261704|chiara.salluzzo@icsbattistella.it
+RECP|481434261704|bernardo.rogato@icsbattistella.it
+RECP|481434261704|daniela.calvene@icsbattistella.it
+RECP|481434261704|linda.chiarini@icsbattistella.it
+RECP|481434261704|barbara.iop@icsbattistella.it
