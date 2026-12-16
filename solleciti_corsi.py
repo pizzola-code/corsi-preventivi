@@ -316,10 +316,60 @@ def _manda_sollecito(a, cc, oggetto, scuola, voci, reg):
     s.quit()
 
 
+RINNOVI = os.path.join(O.QUI, "rinnovi_registrazioni.txt")
+
+
+def rinnovi_manuali(auto, prova):
+    """Rinnovo del link personale alla registrazione a richiesta di Andrea (16/12/2026, IPSEOA Varnelli: Romina Pannelli,
+    link di «Inventario» scaduto il 14/12). Righe `id_iscrizione|giorni  # nota` in `rinnovi_registrazioni.txt`: link personale
+    nuovo con scadenza a N giorni da oggi, e-mail «Registrazione disponibile» da HubSpot alla persona iscritta (mai a un'altra).
+    Una volta per riga (registro `RINNOVO|id_iscrizione|giorni`)."""
+    import time
+    import registrazioni_personali as P
+    try:
+        righe = [r.split("#")[0].strip() for r in io.open(RINNOVI, encoding="utf-8")]
+    except FileNotFoundError:
+        return
+    gia = O.registro()
+    for riga in [r for r in righe if r]:
+        iid, _, gg = riga.partition("|")
+        iid, gg = iid.strip(), int((gg or "7").strip())
+        k = "RINNOVO|%s|%d" % (iid, gg)
+        if k in gia:
+            continue
+        i = C.hs("/crm/v3/objects/%s/%s?properties=email,first_name,event_id,status" % (REG, iid)).get("properties", {})
+        mail, ev = (i.get("email") or "").strip().lower(), i.get("event_id")
+        if not mail or not ev or i.get("status") == "Canceled":
+            print("  [rinnovi] iscrizione %s: dati mancanti o annullata" % iid)
+            continue
+        p = C.hs("/crm/v3/objects/%s/%s?properties=name,start_datetime,recording_link" % (EV, ev)).get("properties", {})
+        if not p.get("recording_link"):
+            print("  [rinnovi] iscrizione %s: l'evento %s non ha la registrazione" % (iid, ev))
+            continue
+        print("  [rinnovi] %s (%s): link nuovo per %d giorni%s" % (mail, p.get("name"), gg, " [prova]" if prova or not auto else ""))
+        if prova or not auto:
+            continue
+        scad = int((time.time() + gg * 86400) * 1000)
+        url, scad = P.link(iid, ev, scad)
+        ini = O.ora_italiana(p["start_datetime"])
+        r = C.hs("/marketing/v3/transactional/single-email/send", {"emailId": O.EMAIL_REG, "message": {"to": mail, "bcc": O.BCC},
+                 "customProperties": {"nome": (i.get("first_name") or "").strip().title(), "evento": p["name"].replace("Corso | ", ""),
+                                      "quando": "%s %d %s %d" % (O.GIORNI[ini.weekday()], ini.day, O.MESI[ini.month - 1], ini.year),
+                                      "link": url}}, "POST")
+        if "_err" in r:
+            print("  [rinnovi] invio non riuscito (%s)" % r.get("_err"))
+            continue
+        iso = lambda ms: datetime.datetime.fromtimestamp(ms / 1000, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        C.hs("/crm/v3/objects/%s/%s" % (REG, iid), {"properties": {"registrazione_scadenza": iso(scad),
+             "registrazione_link_inviato_il": iso(time.time() * 1000)}}, "PATCH")
+        O.segna(k)
+
+
 def solleciti(ordini, auto, prova):
     sollecito_anticipato(ordini, O.registro(), auto, prova)
     try:
         solleciti_manuali(ordini, O.registro(), auto, prova)
+        rinnovi_manuali(auto, prova)
     except Exception as e:
         print("  ERRORE nei solleciti manuali: %s %s" % (type(e).__name__, str(e)[:160]))
     try:
