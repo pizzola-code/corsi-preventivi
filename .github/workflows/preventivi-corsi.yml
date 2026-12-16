@@ -63,6 +63,17 @@ jobs:
         run: |
           python preventivi_comfort.py ${{ (github.event_name == 'workflow_dispatch' && inputs.prova) && '--prova' || '' }}
 
+      # Avviso autonomia studente (16/12/2026): armadietti e dispositivi, stesso schema del comfort. Senza prezzi confermati
+      # non emette il PDF: avvisa l'agente e preventivi@ con l'elenco dei pezzi.
+      - name: Autonomia studente -> richiesta all'agente
+        if: always()
+        env:
+          HUBSPOT_TOKEN: ${{ secrets.HUBSPOT_TOKEN }}
+          SMTP_CORSI_USER: ${{ secrets.SMTP_CORSI_USER }}
+          SMTP_CORSI_PASS: ${{ secrets.SMTP_CORSI_PASS }}
+        run: |
+          python preventivi_autonomia.py ${{ (github.event_name == 'workflow_dispatch' && inputs.prova) && '--prova' || '' }}
+
       # Corsi in diretta: rimette la data sulle iscrizioni (hapily la svuota) prima che parta la conferma
       - name: Corsi -> data sulle iscrizioni
         if: always()
@@ -110,10 +121,10 @@ jobs:
         # registrato comunque, o il giro dopo potrebbe rifarlo
         if: always()
         run: |
-          if [ -n "$(git status --porcelain inviati.txt inviati_comfort.txt avvisati_eventi.txt ordini_corsi_gestiti.txt)" ]; then
+          if [ -n "$(git status --porcelain inviati.txt inviati_comfort.txt inviati_autonomia.txt avvisati_eventi.txt ordini_corsi_gestiti.txt)" ]; then
             git config user.name "motore-preventivi"
             git config user.email "no_reply@spaggiari.eu"
-            git add inviati.txt inviati_comfort.txt avvisati_eventi.txt ordini_corsi_gestiti.txt 2>/dev/null || git add inviati.txt
+            git add inviati.txt inviati_comfort.txt inviati_autonomia.txt avvisati_eventi.txt ordini_corsi_gestiti.txt 2>/dev/null || git add inviati.txt
             git commit -m "registro: nuovi preventivi inviati"
             for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 3; done
           fi
