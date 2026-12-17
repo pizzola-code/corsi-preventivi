@@ -1590,3 +1590,5 @@ RECP|470056717560|catterinatoppi@comprensivo1sesto.edu.it
 RECP|470056717560|francescanisi@comprensivo1sesto.edu.it
 RECP|470056717560|lillina.gianfurcaro@montessorionline.edu.it
 RECP|470056717560|silvia.severini@iccaiogiuliocesare.edu.it
+2026EN21632|WBRELBILPA-1|inviato
+chiusura|556564179192
