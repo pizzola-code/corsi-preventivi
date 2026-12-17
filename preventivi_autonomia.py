@@ -169,8 +169,7 @@ def corpo_agente(d):
         chiusura = ('<p>Il preventivo <b>non &egrave; stato emesso in automatico</b>: prezzi e disponibilit&agrave; vanno indicati nell&rsquo;offerta. '
                     '<b>La scuola non ha ricevuto nulla</b>: Distribuzione gira la richiesta all&rsquo;agente di zona (indicato qui sotto), che prepara l&rsquo;offerta e concorda consegna e pagamento '
                     '(l&rsquo;avviso del Ministero chiude il 22 dicembre alle 15:00).</p>'
-                    '<p style="background:#fff4e0;border-left:3px solid #e8b547;padding:10px 14px"><b>Attenzione: su tutti gli arredi vanno applicate le spese di trasporto, da indicare a parte nel preventivo.</b> '
-                    'Senza, la vendita &egrave; in perdita.</p>')
+                    '<p style="background:#fff4e0;border-left:3px solid #e8b547;padding:10px 14px"><b>Attenzione: su tutti gli arredi vanno applicate le spese di trasporto, da indicare a parte nel preventivo.</b></p>')
         totale_riga = ""
     else:
         chiusura = ('<p>In allegato il <b>preventivo n. %s</b>, intestato alla scuola. <b>La scuola non ha ricevuto nulla</b>: '
