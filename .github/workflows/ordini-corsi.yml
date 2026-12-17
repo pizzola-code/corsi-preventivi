@@ -45,6 +45,7 @@ jobs:
           SMTP_CORSI_USER: ${{ secrets.SMTP_CORSI_USER }}
           SMTP_CORSI_PASS: ${{ secrets.SMTP_CORSI_PASS }}
           CHIAVE_NOMINE_CORSI: ${{ secrets.CHIAVE_NOMINE_CORSI }}
+          SHOPWARE_JSON: ${{ secrets.SHOPWARE_JSON }}
           CORSI_INVIO_AUTOMATICO: ${{ vars.CORSI_INVIO_AUTOMATICO }}
           CORSI_BCC: ${{ vars.CORSI_BCC }}
           CORSI_AVVISO_A: ${{ vars.CORSI_AVVISO_A }}

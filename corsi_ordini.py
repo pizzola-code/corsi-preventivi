@@ -409,16 +409,133 @@ def ordini_nuovi(giorni=30):
     return list(out.values())
 
 
+# ---------------------------------------------------------------- ordini da ScuolaShop (17/12/2026)
+# Al checkout dello shop chi compra un corso scrive gia' i partecipanti (campo «N iscritto (Nome/Cognome/Funzione/Email)»,
+# payload.custom_params della riga d'ordine Shopware). Andrea (17/12/2026, «usiamo A»): per gli ordini SC si usano QUEI nomi,
+# senza chiedere di nuovo alla scuola; la mail di nomina parte solo se i nomi mancano o non bastano a coprire i posti.
+SHOP_ORDINE = re.compile(r"^(\d{4})SC(\d+)$")
+NOMINA_API = "https://www.spaggiari.eu/_hcms/api/nomina-corso"
+_SW = {}
+
+
+def _sw_token():
+    if "tok" not in _SW:
+        t = os.environ.get("SHOPWARE_JSON")
+        if not t:
+            t = io.open(os.path.expanduser("~/.shopware_scuolashop_token.txt"), encoding="utf-8-sig").read()
+        cfg = json.loads(t)
+        _SW["base"] = cfg["base_url"].rstrip("/")
+        dati = urllib.parse.urlencode({"grant_type": "client_credentials", "client_id": cfg["client_id"],
+                                       "client_secret": cfg["client_secret"]}).encode()
+        with urllib.request.urlopen(urllib.request.Request(_SW["base"] + "/api/oauth/token", data=dati), timeout=40) as r:
+            _SW["tok"] = json.loads(r.read())["access_token"]
+    return _SW["tok"]
+
+
+def _sw(percorso, corpo):
+    tok = _sw_token()
+    req = urllib.request.Request(_SW["base"] + percorso, data=json.dumps(corpo).encode(), headers={
+        "Authorization": "Bearer " + tok, "Content-Type": "application/json", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read())
+
+
+def partecipanti_shop(num, sku):
+    """Persone scritte al checkout per il corso `sku` dell'ordine ERP `num` (es. 2026SC05005).
+    None = non e' un ordine shop o non lo trovo su Shopware; [] = ordine trovato ma senza nomi validi."""
+    m = SHOP_ORDINE.match(num or "")
+    if not m:
+        return None
+    r = _sw("/api/search/order", {"limit": 5, "filter": [
+        {"type": "equals", "field": "customFields.spaggiari_orders_eta_beta_num_order", "value": m.group(2)},
+        {"type": "range", "field": "orderDateTime", "parameters": {"gte": "%s-01-01" % m.group(1), "lt": "%d-01-01" % (int(m.group(1)) + 1)}}],
+        "associations": {"lineItems": {}}})
+    ordini = r.get("data") or []
+    if len(ordini) != 1:
+        return None
+    persone, viste = [], set()
+    for li in (ordini[0].get("lineItems") or []):
+        pl = li.get("payload") or {}
+        if (pl.get("productNumber") or "").replace("/", "-").upper() != sku.upper():
+            continue
+        cp = pl.get("custom_params") or {}
+        for k in sorted(cp, key=lambda x: int(x) if str(x).isdigit() else 999):
+            v = cp[k] or {}
+            email = (v.get("email") or "").strip().lower()
+            nome, cognome = (v.get("nome") or "").strip(), (v.get("cognome") or "").strip()
+            if not nome or not cognome or not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email) or email in viste:
+                continue
+            viste.add(email)
+            persone.append({"nome": nome, "cognome": cognome, "email": email, "funzione": (v.get("funzione") or "").strip()})
+    return persone
+
+
+def nomina_da_shop(link, persone):
+    """Stessa funzione della pagina di nomina: iscrizione, contatto, link personale e conferma come per le scuole."""
+    cod = urllib.parse.parse_qs(urllib.parse.urlparse(link).query)["o"][0]
+    req = urllib.request.Request(NOMINA_API, data=json.dumps({"azione": "nomina", "o": cod, "partecipanti": persone}).encode(),
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=90) as r:
+        return json.loads(r.read())
+
+
+def lavora_shop(voci, auto, prova, gia):
+    """Righe di un ordine SC: chi ha i nomi dal checkout viene iscritto subito; le altre tornano al giro normale (mail di nomina)."""
+    resto = []
+    for o, v in voci:
+        try:
+            persone = partecipanti_shop(o["num"], o["sku"])
+        except Exception as e:
+            print("     shop %s %s: Shopware non risponde (%s), si usa la mail di nomina" % (o["num"], o["sku"], str(e)[:80]))
+            persone = None
+        posti = o["posti"]
+        if not persone:
+            resto.append((o, v))
+            continue
+        da_usare = persone[:posti] if posti else persone
+        print("     shop %s %s: %d partecipanti dal checkout (posti %s)" % (o["num"], o["sku"], len(da_usare), posti or "illimitati"))
+        if prova:
+            continue
+        if not auto:
+            k = "%s|%s|pronto-shop" % (o["num"], o["sku"])
+            if k not in gia:
+                avviso_interno("Ordine shop di corso pronto: %s" % o["num"], [
+                    "L'ordine <b>%s</b> (%s) ha gia' i partecipanti scritti al checkout: %s." % (
+                        o["num"], v["corso"], ", ".join("%s %s" % (p["nome"], p["cognome"]) for p in da_usare)),
+                    "L'invio automatico e' spento: con l'invio acceso verrebbero iscritti subito, senza mail di nomina alla scuola."])
+                segna(k)
+            continue
+        esito = nomina_da_shop(v["link"], [{k: p[k] for k in ("nome", "cognome", "email")} for p in da_usare])
+        male = [e for e in esito.get("esiti", []) if e.get("esito") not in ("ok", "già indicata")]
+        print("     shop %s %s: iscritti %d, non riusciti %d" % (o["num"], o["sku"],
+              sum(1 for e in esito.get("esiti", []) if e.get("esito") == "ok"), len(male)))
+        segna("%s|%s|inviato" % (o["num"], o["sku"]))
+        segna("%s|%s|shop-nominati" % (o["num"], o["sku"]))
+        manca = posti - len(da_usare) if posti else 0
+        if male or manca > 0:
+            avviso_interno("Ordine shop di corso da completare: %s" % o["num"], [x for x in [
+                "L'ordine <b>%s</b> (%s, %s): iscritti dal checkout %d." % (o["num"], v["corso"], pulito(v["azienda"].get("name")),
+                                                                         len(da_usare) - len(male)),
+                ("Non riusciti: %s." % "; ".join("%s (%s)" % (e.get("email"), e.get("esito")) for e in male)) if male else "",
+                ("Posti ancora liberi: %d. Il cliente puo' aggiungere persone da questo link: %s" % (manca, v["link"])) if manca > 0 else ""] if x])
+    return resto
+
+
 def prepara(o, prova):
     """Dati di UNA riga d'ordine (un corso): evento, link, orari. (None, motivo) se non e' pronta."""
     m = CORSO.match(o["sku"])
     base, tier = m.group(1), m.group(2)
     posti = 0 if tier == "I" else int(tier) * max(1, o.get("qta") or 1)
+    o["posti"] = posti
     az = C.hs("/crm/v4/objects/deals/%s/associations/companies" % o["deal"]).get("results", [])
-    if not az:
+    if az:
+        azienda = C.hs("/crm/v3/objects/companies/%s?properties=name,codice_cliente" % az[0]["toObjectId"])["properties"]
+        azienda_id = az[0]["toObjectId"]
+    elif SHOP_ORDINE.match(o["num"]):
+        # acquisto da ScuolaShop di un privato (docente o ATA): nessuna scuola in HubSpot, la nomina vale lo stesso
+        azienda, azienda_id = {"name": "Acquisto da ScuolaShop", "codice_cliente": ""}, 0
+    else:
         return None, "affare senza scuola collegata"
-    azienda = C.hs("/crm/v3/objects/companies/%s?properties=name,codice_cliente" % az[0]["toObjectId"])["properties"]
-    azienda_id = az[0]["toObjectId"]
     ev, perche = evento_per(base, crea=not prova, prova=prova)
     print("  %s · %s · posti %s · evento: %s" % (o["num"], o["sku"], posti or "illimitati", ev["id"] if ev else perche))
     if not ev:
@@ -579,6 +696,10 @@ def lavora_ordine(righe, auto, prova, destinatari_forzati=None):
                 "L'ordine <b>%s</b> (%s) riguarda il corso %s, ma %s." % (o["num"], pulito(v["azienda"].get("name")), o["sku"], motivo),
                 "Quando l'evento esiste il giro prepara da solo il link per la scuola."])
             segna(k)
+    if SHOP_ORDINE.match(num) and not destinatari_forzati:
+        # ordine da ScuolaShop: prima si usano i nomi del checkout (corso da fare o registrazione gia' disponibile)
+        pronti = [(o, v) for o, v in voci if not v.get("finito") or v.get("registrazione")]
+        voci = [(o, v) for o, v in voci if (o, v) not in pronti] + lavora_shop(pronti, auto, prova, gia)
     # Corsi gia' finiti (ordine arrivato dopo la diretta): alla scuola si manda la REGISTRAZIONE, senza fermarsi (14/10/2026).
     # Corsi in corso o imminenti: l'invito parte comunque, con nomina aperta fino alla fine (vedi prepara).
     validi, finiti, registrati = [], [], []
