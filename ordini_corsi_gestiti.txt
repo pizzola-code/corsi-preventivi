@@ -1592,3 +1592,5 @@ RECP|470056717560|lillina.gianfurcaro@montessorionline.edu.it
 RECP|470056717560|silvia.severini@iccaiogiuliocesare.edu.it
 2026EN21632|WBRELBILPA-1|inviato
 chiusura|556564179192
+2026EN21255|WBRELEINS-1|allarme_reg
+2026EN21255|WBRELESOS-1|allarme_reg
