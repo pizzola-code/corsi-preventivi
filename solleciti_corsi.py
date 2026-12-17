@@ -151,7 +151,7 @@ def sollecito_anticipato(ordini, gia, auto, prova):
         if not voci:
             continue
         voci = voci[:8]
-        dest, motivo = O.destinatari(voci[0]["azienda_id"])
+        dest, motivo = O.destinatari(voci[0]["azienda_id"], voci[0].get("ordine"))
         if not dest:
             print("  [solleciti] %s: destinatari da decidere (%s)" % (num, motivo))
             continue
@@ -211,7 +211,7 @@ def sollecito_registrazioni(ordini, gia, auto, prova):
                     "Vale la pena una telefonata: la scuola ha pagato e non ha ancora ricevuto nessun link."])
                 O.segna(k2)
         if eta >= gg_promemoria * 24 and k1 not in gia:
-            dest, motivo = O.destinatari(v["azienda_id"])
+            dest, motivo = O.destinatari(v["azienda_id"], v.get("ordine"))
             print("  [solleciti] registrazione %s %s: promemoria alla scuola%s" % (o["num"], o["sku"], "" if dest else " (destinatari da decidere)"))
             if prova or not auto or not dest:
                 continue
@@ -254,7 +254,7 @@ def solleciti_manuali(ordini, gia, auto, prova):
         if not voci:
             print("  [solleciti] manuale %s: tutti i corsi hanno gia' qualcuno nominato" % num)
             continue
-        dest, motivo = O.destinatari(voci[0]["azienda_id"])
+        dest, motivo = O.destinatari(voci[0]["azienda_id"], voci[0].get("ordine"))
         if not dest:
             print("  [solleciti] manuale %s: destinatari da decidere (%s)" % (num, motivo))
             continue
@@ -420,7 +420,7 @@ def solleciti(ordini, auto, prova):
         if not auto:
             print("  [solleciti] %s %s: promemoria da mandare (invio automatico spento)" % (o["num"], o["sku"]))
             continue
-        dest, motivo = O.destinatari(v["azienda_id"])
+        dest, motivo = O.destinatari(v["azienda_id"], v.get("ordine"))
         if not dest:
             print("  [solleciti] %s %s: destinatari da decidere (%s)" % (o["num"], o["sku"], motivo))
             continue

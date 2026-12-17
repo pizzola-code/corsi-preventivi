@@ -228,9 +228,21 @@ def indirizzi_aggiuntivi(azienda_id):
         return []
 
 
-def destinatari(azienda_id):
+def destinatari(azienda_id, ordine=None):
     """Come _destinatari_base, piu' l'indirizzo istituzionale della scuola statale; se non si riesce a scegliere nessuno
-    (dirigente/DSGA ambigui) l'indirizzo istituzionale basta: il giro non si ferma piu' ad aspettare una persona."""
+    (dirigente/DSGA ambigui) l'indirizzo istituzionale basta: il giro non si ferma piu' ad aspettare una persona.
+    17/12/2026 (Andrea: «ad entrambe per stare tranquilli»): per gli ordini da ScuolaShop si aggiunge anche chi ha comprato."""
+    out, motivo = _destinatari_scuola(azienda_id) if azienda_id else ([], "")
+    chi = acquirente_shop(ordine)
+    if chi and chi.lower() not in [e.lower() for e, _ in out]:
+        out = list(out) + [(chi, "")]
+        motivo = (motivo + " + chi ha comprato su ScuolaShop") if motivo and len(out) > 1 else "chi ha comprato su ScuolaShop"
+    if not out and not azienda_id:
+        motivo = "acquisto da ScuolaShop senza scuola e senza email dell'acquirente"
+    return out, motivo
+
+
+def _destinatari_scuola(azienda_id):
     out, motivo = _destinatari_base(azienda_id)
     # 19/11/2026 (Ponti: la referente scriveva da un indirizzo che il motore non conosceva e l'invito e' andato solo all'istituzionale):
     # indirizzi aggiuntivi per scuola, da destinatari_aggiuntivi.json {"<id azienda HubSpot>": ["mail", ...]}
@@ -470,6 +482,29 @@ def partecipanti_shop(num, sku):
     return persone
 
 
+def acquirente_shop(ordine):
+    """Email di chi ha fatto l'ordine su ScuolaShop (orderCustomer di Shopware); None se non e' un ordine shop o non si legge."""
+    m = SHOP_ORDINE.match(ordine or "")
+    if not m:
+        return None
+    if ("acq", ordine) in _SW:
+        return _SW[("acq", ordine)]
+    chi = None
+    try:
+        r = _sw("/api/search/order", {"limit": 5, "filter": [
+            {"type": "equals", "field": "customFields.spaggiari_orders_eta_beta_num_order", "value": m.group(2)},
+            {"type": "range", "field": "orderDateTime", "parameters": {"gte": "%s-01-01" % m.group(1), "lt": "%d-01-01" % (int(m.group(1)) + 1)}}],
+            "associations": {"orderCustomer": {}}})
+        ordini = r.get("data") or []
+        if len(ordini) == 1:
+            e = ((ordini[0].get("orderCustomer") or {}).get("email") or "").strip().lower()
+            chi = e if re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", e) else None
+    except Exception as e:
+        print("     shop %s: email dell'acquirente non leggibile (%s)" % (ordine, str(e)[:80]))
+    _SW[("acq", ordine)] = chi
+    return chi
+
+
 def nomina_da_shop(link, persone):
     """Stessa funzione della pagina di nomina: iscrizione, contatto, link personale e conferma come per le scuole."""
     cod = urllib.parse.parse_qs(urllib.parse.urlparse(link).query)["o"][0]
@@ -559,7 +594,7 @@ def prepara(o, prova):
             "corso": re.sub(r"^Corso \| ", "", p.get("name") or base), "quando": quando(p["start_datetime"], p["end_datetime"]),
             "chiusura": chiusura(p["start_datetime"], tardi), "link": link, "inizio_iso": p["start_datetime"],
             "fine_iso": p.get("end_datetime") or p["start_datetime"], "finito": fine_ <= ora_, "registrazione": p.get("recording_link") or "",
-            "evento_nome": p.get("name") or "", "ev_id": ev["id"]}, None
+            "evento_nome": p.get("name") or "", "ev_id": ev["id"], "ordine": o["num"]}, None
 
 
 def dati_email(voci):
@@ -605,7 +640,7 @@ def invia_nomina_registrazione(registrati, auto, prova, gia):
         k_inv = "%s|%s|inviato" % (o["num"], o["sku"])
         if k_inv in gia:
             continue
-        dest, motivo = destinatari(v["azienda_id"])
+        dest, motivo = destinatari(v["azienda_id"], v.get("ordine"))
         agente = email_agente(o["deal"])
         cc = CC_FISSI + ([agente] if agente and agente not in CC_FISSI else [])
         if not dest:
@@ -649,7 +684,7 @@ def invia_registrazioni(finiti, auto, prova, gia):
                     "La registrazione non e' ancora disponibile: la mando alla scuola da solo appena c'e'."])
                 segna(k)
             continue
-        dest, motivo = destinatari(v["azienda_id"])
+        dest, motivo = destinatari(v["azienda_id"], v.get("ordine"))
         agente = email_agente(o["deal"])
         cc = CC_FISSI + ([agente] if agente and agente not in CC_FISSI else [])
         if not dest:
@@ -733,7 +768,7 @@ def lavora_ordine(righe, auto, prova, destinatari_forzati=None):
     if destinatari_forzati:
         dest, motivo = [(e, "") for e in destinatari_forzati], "scelti da una persona"
     else:
-        dest, motivo = destinatari(schede[0]["azienda_id"])
+        dest, motivo = destinatari(schede[0]["azienda_id"], schede[0].get("ordine"))
     agente = email_agente(voci[0][0]["deal"])
     cc = CC_FISSI + ([agente] if agente and agente not in CC_FISSI else [])
     elenco = "; ".join("%s (%s)" % (v["corso"], v["quando"]) for v in schede)

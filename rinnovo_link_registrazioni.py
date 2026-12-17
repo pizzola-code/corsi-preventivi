@@ -20,7 +20,7 @@ def main(prova):
         if not v or v.get("mancante"):
             print("  %s: non pronto (%s)" % (o["num"], motivo))
             continue
-        dest, mot = O.destinatari(v["azienda_id"])
+        dest, mot = O.destinatari(v["azienda_id"], v.get("ordine"))
         if not dest:
             print("  %s: destinatari da decidere (%s)" % (o["num"], mot))
             continue
