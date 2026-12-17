@@ -1594,3 +1594,4 @@ RECP|470056717560|silvia.severini@iccaiogiuliocesare.edu.it
 chiusura|556564179192
 2026EN21255|WBRELEINS-1|allarme_reg
 2026EN21255|WBRELESOS-1|allarme_reg
+2026EN21274|WBRELBILPA-1|allarme_reg
