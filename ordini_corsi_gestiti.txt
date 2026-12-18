@@ -1627,3 +1627,4 @@ RECP|472885582027|lorenzo.mortato@startingwork.it
 2026EN21652|WBRELESOS-1|sollecito_reg
 RECP|454495036645|dsga@icvirgilioroma.edu.it
 RINNOVO|478724561092|30
+RECP|472885582027|federica.giulianelli@istitutomartini.tv.it
