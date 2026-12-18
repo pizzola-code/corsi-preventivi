@@ -79,6 +79,22 @@ def scuola_nome(azienda):
         return ""
 
 
+def nome_giusto(p):
+    """18/12/2026: iscrizioni con il nome ripetuto al posto del cognome («Valeria Valeria»): nome e cognome dal contatto."""
+    nome = bello(p.get("full_name") or "%s %s" % (p.get("first_name") or "", p.get("last_name") or ""))
+    f, l = (p.get("first_name") or "").strip().lower(), (p.get("last_name") or "").strip().lower()
+    if f and f == l and p.get("email"):
+        try:
+            c = P.hs("/crm/v3/objects/contacts/search", {"filterGroups": [{"filters": [{"propertyName": "email", "operator": "EQ", "value": p["email"].strip()}]}],
+                                                          "properties": ["firstname", "lastname"], "limit": 1}, "POST").get("results", [])
+            cp = c[0]["properties"] if c else {}
+            if (cp.get("lastname") or "").strip() and cp["lastname"].strip().lower() != f:
+                nome = bello("%s %s" % (cp.get("firstname") or p["first_name"], cp["lastname"]))
+        except Exception as err:  # noqa: BLE001
+            print("  nome dal contatto non letto per", p.get("email"), str(err)[:60])
+    return nome
+
+
 def corpo_mail(corso, quando, ordine, scuola, ok, sotto, assenti, tardi, ore_corso):
     righe_t, righe_h = [], []
     saluto = "Buongiorno,"
@@ -189,9 +205,14 @@ def main():
             if not all(x["properties"].get("attestato_esito") for x in gente):
                 continue                                           # il giro dei partecipanti non ha ancora valutato tutti
             ok, sotto, assenti = [], [], []
+            visti = set()                                          # 18/12/2026: iscrizioni doppie della stessa persona, una riga sola
             for x in gente:
                 p = x["properties"]
-                nome = bello(p.get("full_name") or "%s %s" % (p.get("first_name") or "", p.get("last_name") or ""))
+                em = (p.get("email") or "").strip().lower()
+                if em and em in visti:
+                    continue
+                visti.add(em)
+                nome = nome_giusto(p)
                 m = float(p.get("attestato_minuti") or 0)
                 if p["attestato_esito"] == "inviato":
                     ok.append((nome, durata(m), p.get("attestato_link") or ""))
