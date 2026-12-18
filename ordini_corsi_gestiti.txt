@@ -1619,3 +1619,4 @@ RECP|472885582027|lucia.fontana@startingwork.it
 RECP|472885582027|swan.lefevre@startingwork.it
 RECP|472885582027|silvia.milani@startingwork.it
 RECP|472885582027|lorenzo.mortato@startingwork.it
+2026EN21652|WBRELESOS-1|inviato
