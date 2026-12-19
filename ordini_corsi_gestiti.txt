@@ -1630,3 +1630,4 @@ RINNOVO|478724561092|30
 RECP|472885582027|federica.giulianelli@istitutomartini.tv.it
 RECP|455325514951|marialorena.alvino@muratorisancarlo.edu.it
 RECP|454838808808|martano@boscardin.edu.it
+2026EN20479|WBRELESFT-1|allarme_reg
