@@ -668,5 +668,15 @@
 "altro",
 "iscritti_oltre_posti"
 ]
+},
+{
+"data": "2026-12-19",
+"ok": 20,
+"fix": [],
+"ko": [
+"altro",
+"iscritti_oltre_posti",
+"workflow_fallito"
+]
 }
 ]
