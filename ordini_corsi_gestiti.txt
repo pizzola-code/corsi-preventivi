@@ -1632,3 +1632,4 @@ RECP|455325514951|marialorena.alvino@muratorisancarlo.edu.it
 RECP|454838808808|martano@boscardin.edu.it
 2026EN20479|WBRELESFT-1|allarme_reg
 2026EN21632|WBRELBILPA-1|sollecito_reg
+RECP|454495036645|pasquale.soldo@itisandria.it
