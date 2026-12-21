@@ -1639,3 +1639,5 @@ RECP|454495036645|pasquale.soldo@itisandria.it
 vuote_reg|2026-12-21
 2026EN21206|sollecito_manuale|21dic
 2026EN21255|sollecito_manuale
+RECP|454067043527|degrazia.salvatore@icsona.edu.it
+RECP|455059729615|daniela.gramegna@icsona.edu.it
