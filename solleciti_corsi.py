@@ -233,11 +233,13 @@ def solleciti_manuali(ordini, gia, auto, prova):
     ordine, con tutti i corsi ancora senza nominati e un link nuovo per ciascuno (30 giorni da oggi per le registrazioni).
     Mittente no_reply@ dal relay HubSpot, risposte a info@, agente in copia. Una volta per riga (registro `ordine|sollecito_manuale`)."""
     try:
-        voluti = [r.split("#")[0].strip() for r in io.open(MANUALI, encoding="utf-8")]
+        voluti = [r.split("#")[0].split() for r in io.open(MANUALI, encoding="utf-8")]
     except FileNotFoundError:
         return
-    for num in [v for v in voluti if v]:
-        if "%s|sollecito_manuale" % num in gia:
+    # 21/12/2026: una seconda parola sulla riga (es. "2026EN21206 21dic") rende il sollecito ripetibile: chiave ordine|sollecito_manuale|21dic
+    for v in [v for v in voluti if v]:
+        num, chiave = v[0], "%s|sollecito_manuale" % v[0] + ("|%s" % v[1] if len(v) > 1 else "")
+        if chiave in gia:
             continue
         righe = [o for o in ordini if o["num"] == num]
         if not righe:
@@ -268,7 +270,7 @@ def solleciti_manuali(ordini, gia, auto, prova):
         if prova or not auto:
             continue
         _manda_sollecito([e for e, _ in dest], [agente] if agente else [], oggetto, scuola, voci, reg)
-        O.segna("%s|sollecito_manuale" % num)
+        O.segna(chiave)
 
 
 def _manda_sollecito(a, cc, oggetto, scuola, voci, reg):
@@ -286,8 +288,10 @@ def _manda_sollecito(a, cc, oggetto, scuola, voci, reg):
         "<a href='%s' style='background:%s;color:#fff;text-decoration:none;padding:8px 14px;border-radius:6px;font-size:13px'>Indica chi</a></td></tr>"
         % (escape(v["corso"]), "diretta di " if v["finito"] else "", escape(v["quando"]), escape(v["link"], quote=True), verde) for v in voci)
     if reg:
-        apertura = ("avete acquistato per la vostra scuola le registrazioni di %d corsi di formazione, ma finora non ci è arrivato "
-                    "nessun nominativo: per questo nessun collega ha ancora ricevuto l'accesso." % len(voci))
+        apertura = (("avete acquistato per la vostra scuola le registrazioni di %d corsi di formazione, ma finora non ci è arrivato "
+                     "nessun nominativo: per questo nessun collega ha ancora ricevuto l'accesso." % len(voci)) if len(voci) > 1 else
+                    "avete acquistato per la vostra scuola la registrazione di un corso di formazione, ma al momento non risulta indicato "
+                    "nessuno che la guardi: per questo nessun collega ha l'accesso.")
         regole = ("Per ogni corso bastano nome, cognome ed e-mail di chi lo guarderà, anche in più riprese. Ogni persona indicata riceve "
                   "subito il proprio link personale alla registrazione, valido 30 giorni. I link qui sotto restano aperti per 30 giorni da oggi.")
     else:
@@ -365,8 +369,49 @@ def rinnovi_manuali(auto, prova):
         O.segna(k)
 
 
+def registrazioni_vuote(ordini, gia, prova):
+    """21/12/2026 (caso Soldo, ordine 2026EN21632, e Liceo Galilei 2026EN21255): il promemoria e l'avviso delle registrazioni partono
+    una volta sola; se dopo la scuola non indica nessuno, o toglie chi aveva indicato (pulsante «Togli»), nessuno se ne accorgeva.
+    Una volta al giorno: avviso interno con ogni registrazione pagata (corso svolto, nomina partita da almeno 3 giorni) che non ha
+    oggi nessuna persona attiva. Registro `vuote_reg|AAAA-MM-GG`."""
+    oggi = datetime.date.today().isoformat()
+    if "vuote_reg|%s" % oggi in gia:
+        return
+    try:
+        ordini = O.ordini_nuovi(90)                    # anche gli ordini oltre i 30 giorni del giro normale
+    except Exception as e:
+        print("  [solleciti] ordini a 90 giorni non letti (%s): uso quelli del giro" % type(e).__name__)
+    per_ordine = {}
+    for o in ordini:
+        m = O.CORSO.match(o["sku"])
+        if not m or m.group(2) == "I" or "%s|%s|inviato" % (o["num"], o["sku"]) not in gia:
+            continue
+        ev, _ = O.evento_per(m.group(1), crea=False, prova=True)
+        if not ev:
+            continue
+        p = _leggi("/crm/v3/objects/%s/%s?properties=name,start_datetime,end_datetime,recording_link,annullato" % (EV, ev["id"]))["properties"]
+        if p.get("annullato") == "true" or not p.get("recording_link") or _ore_a(p.get("end_datetime") or p["start_datetime"]) > 0:
+            continue
+        creato = _leggi("/crm/v3/objects/deals/%s?properties=createdate" % o["deal"])["properties"].get("createdate")
+        if not creato or _ore_da(creato) < 72 or nominati(ev["id"], o["num"]) > 0:
+            continue
+        per_ordine.setdefault(o["num"], []).append(p.get("name") or o["sku"])
+    print("  [solleciti] registrazioni pagate senza nessuno indicato: %d ordini" % len(per_ordine))
+    if per_ordine and not prova:
+        O.avviso_interno("Registrazioni pagate senza nessuno indicato (controllo quotidiano): %d ordini" % len(per_ordine), [
+            "<b>%s</b>: %s" % (num, "; ".join(c)) for num, c in sorted(per_ordine.items())] + [
+            "La scuola ha pagato ma oggi nessuno ha il link. Il promemoria automatico parte una volta sola: serve una telefonata, "
+            "oppure il numero d'ordine in solleciti_manuali.txt (con un'etichetta se il sollecito e' gia' partito, es. «2026EN21206 21dic»)."])
+    if not prova:
+        O.segna("vuote_reg|%s" % oggi)
+
+
 def solleciti(ordini, auto, prova):
     sollecito_anticipato(ordini, O.registro(), auto, prova)
+    try:
+        registrazioni_vuote(ordini, O.registro(), prova or not auto)
+    except Exception as e:
+        print("  ERRORE nel controllo delle registrazioni senza nominati: %s %s" % (type(e).__name__, str(e)[:160]))
     try:
         solleciti_manuali(ordini, O.registro(), auto, prova)
         rinnovi_manuali(auto, prova)
