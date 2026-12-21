@@ -687,5 +687,14 @@
 "altro",
 "iscritti_oltre_posti"
 ]
+},
+{
+"data": "2026-12-21",
+"ok": 21,
+"fix": [],
+"ko": [
+"altro",
+"iscritti_oltre_posti"
+]
 }
 ]
