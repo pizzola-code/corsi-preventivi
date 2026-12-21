@@ -1636,3 +1636,6 @@ RECP|454495036645|pasquale.soldo@itisandria.it
 2026EN21018|WBRELESFT-1|allarme_reg
 2026EN21018|WBRELESFT-1|sollecito_reg
 2026EN21253|WBRELESDP-1|allarme_reg
+vuote_reg|2026-12-21
+2026EN21206|sollecito_manuale|21dic
+2026EN21255|sollecito_manuale
