@@ -1641,3 +1641,8 @@ vuote_reg|2026-12-21
 2026EN21255|sollecito_manuale
 RECP|454067043527|degrazia.salvatore@icsona.edu.it
 RECP|455059729615|daniela.gramegna@icsona.edu.it
+RECP|454072748265|daniela.gramegna@icsona.edu.it
+RECP|454068554938|degrazia.salvatore@icsona.edu.it
+RECP|454494897357|daniela.gramegna@icsona.edu.it
+RECP|454495036645|dsga.cm@icsona.edu.it
+RECP|454838808808|daniela.gramegna@icsona.edu.it
