@@ -1649,3 +1649,4 @@ RECP|454838808808|daniela.gramegna@icsona.edu.it
 RECP|454056832244|dsga.cm@icsona.edu.it
 vuote_reg|2026-12-22
 RECP|454033885379|gianni.belcuore@vergaferraris.net
+vuote_reg|2026-12-23
