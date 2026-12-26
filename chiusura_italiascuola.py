@@ -107,7 +107,17 @@ def avvisa(oggetto, testo, a=None):
 
 def stadi_ordini():
     out = {}
-    for p in C.hs("/crm/v3/pipelines/deals")["results"]:
+    # 24/12/2026: un giro e' caduto con KeyError 'results' (HubSpot ha risposto con un errore anche dopo i 3 tentativi di C.hs).
+    # Altri tentativi distanziati, poi un errore leggibile invece del KeyError.
+    import time
+    for attesa in (0, 20, 60):
+        time.sleep(attesa)
+        pl = C.hs("/crm/v3/pipelines/deals")
+        if isinstance(pl, dict) and "results" in pl:
+            break
+    else:
+        raise RuntimeError("pipeline delle trattative non leggibili: %s" % str(pl)[:200])
+    for p in pl["results"]:
         if p["id"] in (PIPELINE_IS, PIPELINE_SPAGGIARI):
             continue
         for s in p["stages"]:
