@@ -1652,3 +1652,4 @@ RECP|454033885379|gianni.belcuore@vergaferraris.net
 vuote_reg|2026-12-23
 vuote_reg|2026-12-24
 vuote_reg|2026-12-25
+vuote_reg|2026-12-26
