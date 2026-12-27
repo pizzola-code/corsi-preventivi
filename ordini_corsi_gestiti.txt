@@ -1654,3 +1654,4 @@ vuote_reg|2026-12-24
 vuote_reg|2026-12-25
 vuote_reg|2026-12-26
 vuote_reg|2026-12-27
+2026EN21253|WBRELEINS-1|allarme_reg
