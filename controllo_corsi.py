@@ -63,7 +63,7 @@ for x in righe:
         o = ordini.setdefault(d, {"id": d, "num": re.sub(r"\s*-\s*ERP\s*$", "", p["dealname"]), "stadio": stadio.get(p["dealstage"], "?"),
                                   "creato": p["createdate"], "importo": float(p.get("amount") or 0), "righe": []})
         o["righe"].append((x["properties"]["hs_sku"], float(x["properties"].get("price") or 0) * float(x["properties"].get("quantity") or 1)))
-vinti = [o for o in ordini.values() if "vinto" in o["stadio"].lower() and o["num"].startswith(str(datetime.date.today().year))]
+vinti = [o for o in ordini.values() if "vinto" in o["stadio"].lower() and o["num"][:4].isdigit() and int(o["num"][:4]) >= 2026]   # 1/1/2027: dal lancio (2026) in poi, non solo l'anno in corso
 az = C.assoc_a_blocchi("deals", "companies", [o["id"] for o in vinti]) or {}
 for o in vinti:
     o["company"] = (az.get(o["id"]) or [None])[0]

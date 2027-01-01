@@ -380,7 +380,8 @@ def ordini_nuovi(giorni=30):
         dopo = (r.get("paging") or {}).get("next", {}).get("after")
         if not dopo:
             break
-    anno = str(datetime.date.today().year)
+    # 1/1/2027: anche l'anno precedente (ordini numerati a fine anno che diventano «vinti» dopo il 1/1); i doppi inviti li evita il registro
+    anni = (str(datetime.date.today().year), str(datetime.date.today().year - 1))
     attuali = {x["base"] for x in palinsesto()}      # solo i corsi del catalogo di oggi (non i vecchi codici)
     righe = [x for x in righe if CORSO.match(x["properties"]["hs_sku"]).group(1) in attuali]
     out = {}
@@ -402,7 +403,7 @@ def ordini_nuovi(giorni=30):
             if not deal:
                 continue
             num = re.sub(r"\s*-\s*ERP\s*$", "", deal.get("dealname") or "")
-            if not num.startswith(anno) or "vinto" not in (stadio.get(deal.get("dealstage"), "")).lower():
+            if not num.startswith(anni) or "vinto" not in (stadio.get(deal.get("dealstage"), "")).lower():
                 continue
             if num in revocati:
                 continue
